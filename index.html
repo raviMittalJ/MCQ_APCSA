@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCQ Practice Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-2: #f7f7f5;
+    --bg-3: #efefec;
+    --text: #1a1a18;
+    --text-2: #666660;
+    --text-3: #9998a0;
+    --border: #e5e5e0;
+    --border-2: #d0d0cc;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --blue-text: #1d4ed8;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --green-border: #bbf7d0;
+    --green-text: #15803d;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --amber-text: #b45309;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --red-text: #b91c1c;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f0f0d;
+      --bg-2: #1a1a18;
+      --bg-3: #252523;
+      --text: #f0f0ee;
+      --text-2: #9998a0;
+      --text-3: #666660;
+      --border: #2a2a28;
+      --border-2: #3a3a38;
+      --blue: #3b82f6;
+      --blue-bg: #1e3a5f;
+      --blue-border: #1e40af;
+      --blue-text: #93c5fd;
+      --green: #22c55e;
+      --green-bg: #14532d;
+      --green-border: #166534;
+      --green-text: #86efac;
+      --amber: #f59e0b;
+      --amber-bg: #451a03;
+      --amber-border: #78350f;
+      --amber-text: #fbbf24;
+      --red: #ef4444;
+      --red-bg: #450a0a;
+      --red-border: #7f1d1d;
+      --red-text: #fca5a5;
+    }
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .app { max-width: 680px; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── Typography ── */
+  h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; }
+  h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.2px; }
+  h3 { font-size: 15px; font-weight: 500; }
+  .subtitle { color: var(--text-2); font-size: 14px; margin-top: 4px; }
+
+  /* ── Upload Zone ── */
+  .drop-zone {
+    border: 1.5px dashed var(--border-2);
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    margin: 1.5rem 0;
+  }
+  .drop-zone:hover, .drop-zone.over {
+    border-color: var(--blue);
+    background: var(--blue-bg);
+  }
+  .drop-icon {
+    width: 48px; height: 48px;
+    background: var(--bg-2);
+    border-radius: var(--radius-sm);
+    margin: 0 auto 1rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .drop-icon svg { width: 24px; height: 24px; stroke: var(--text-2); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .drop-title { font-weight: 500; font-size: 15px; }
+  .drop-sub { font-size: 13px; color: var(--text-2); margin-top: 4px; }
+  .drop-link { color: var(--blue); cursor: pointer; }
+
+  .file-chip {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 14px;
+  }
+  .file-chip-name { font-weight: 500; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-chip-size { color: var(--text-2); font-size: 12px; flex-shrink: 0; }
+  .file-chip-rm { color: var(--red-text); cursor: pointer; font-size: 12px; flex-shrink: 0; padding: 2px 6px; border-radius: 4px; }
+  .file-chip-rm:hover { background: var(--red-bg); }
+
+  /* ── Settings ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+  .setting-block { margin-bottom: 1.25rem; }
+  .setting-lbl { font-size: 12px; color: var(--text-2); margin-bottom: 8px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    padding: 5px 14px;
+    border: 1px solid var(--border-2);
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--text-2);
+    transition: all 0.12s;
+    user-select: none;
+    font-family: inherit;
+  }
+  .pill.on {
+    background: var(--blue-bg);
+    border-color: var(--blue-border);
+    color: var(--blue-text);
+    font-weight: 500;
+  }
+
+  .num-row { display: flex; align-items: center; gap: 10px; }
+  .num-input {
+    width: 90px;
+    padding: 7px 10px;
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .num-input:focus { outline: 2px solid var(--blue); border-color: transparent; }
+  .num-unit { font-size: 13px; color: var(--text-2); }
+
+  .toggle-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+  .tog {
+    width: 38px; height: 22px;
+    background: var(--bg-3);
+    border-radius: 999px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.18s;
+    flex-shrink: 0;
+    border: none;
+  }
+  .tog.on { background: var(--blue); }
+  .tog::after {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    background: var(--bg);
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: left 0.18s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .tog.on::after { left: 19px; }
+  .tog-lbl { font-size: 14px; color: var(--text-2); }
+
+  .api-key-block {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 13px;
+    color: var(--amber-text);
+  }
+  .api-key-block a { color: var(--amber-text); font-weight: 500; }
+  .api-key-input {
+    width: 100%; margin-top: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--amber-border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .api-key-input:focus { outline: 2px solid var(--amber); border-color: transparent; }
+
+  /* ── Buttons ── */
+  .btn {
+    padding: 9px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.12s;
+    border: 1px solid var(--border-2);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .btn:hover { background: var(--bg-2); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .btn-primary:hover { opacity: 0.85; background: var(--text); }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+  .btn-ghost:hover { background: var(--bg-2); border-color: transparent; }
+  .btn-full { width: 100%; }
+
+  .error-box {
+    background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    color: var(--red-text);
+    font-size: 13px;
+    margin: 0.75rem 0;
+  }
+
+  /* ── Loading ── */
+  .loading-center {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 60vh; gap: 1.5rem;
+  }
+  .dots { display: flex; gap: 7px; }
+  .dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--text-2);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: 0.15s; }
+  .dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes pulse {
+    0%, 80%, 100% { transform: scale(0.5); opacity: 0.3; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+  .loading-msg { font-size: 14px; color: var(--text-2); text-align: center; }
+
+  /* ── Quiz ── */
+  .quiz-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 0.75rem;
+  }
+  .q-counter { font-size: 13px; color: var(--text-2); }
+  .timer-block { text-align: right; }
+  .timer-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 26px; font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+    transition: color 0.4s;
+  }
+  .timer-num.warn { color: var(--amber); }
+  .timer-num.danger { color: var(--red); }
+  .timer-lbl { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+  .tbar { height: 4px; background: var(--bg-3); border-radius: 2px; margin-bottom: 0.5rem; }
+  .tbar-fill { height: 100%; border-radius: 2px; background: var(--green); transition: width 1s linear, background 0.4s; }
+  .tbar-fill.warn { background: var(--amber); }
+  .tbar-fill.danger { background: var(--red); }
+
+  .pbar { height: 3px; background: var(--bg-3); border-radius: 2px; margin-bottom: 1.5rem; }
+  .pbar-fill { height: 100%; border-radius: 2px; background: var(--blue); transition: width 0.35s; }
+
+  .q-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .q-num { font-size: 11px; color: var(--text-3); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .opt-btn {
+    display: block; width: 100%;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    margin: 0.45rem 0;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text);
+    font-family: inherit;
+    line-height: 1.5;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--border-2); background: var(--bg-3); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn.selected { border-color: var(--blue-border); background: var(--blue-bg); }
+  .opt-btn.correct { border-color: var(--green-border); background: var(--green-bg); }
+  .opt-btn.wrong { border-color: var(--red-border); background: var(--red-bg); }
+
+  .q-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 1rem; gap: 8px;
+  }
+  .feedback-msg { font-size: 13px; font-weight: 500; }
+  .feedback-msg.ok { color: var(--green-text); }
+  .feedback-msg.no { color: var(--red-text); }
+  .feedback-msg.na { color: var(--text-2); }
+
+  /* ── Results ── */
+  .score-hero { text-align: center; padding: 2.5rem 0 1.5rem; }
+  .score-pct {
+    font-size: 72px; font-weight: 600; line-height: 1;
+    letter-spacing: -2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .score-pct.pass { color: var(--green-text); }
+  .score-pct.mid { color: var(--amber-text); }
+  .score-pct.fail { color: var(--red-text); }
+  .score-desc { color: var(--text-2); font-size: 14px; margin-top: 8px; }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .m-card { background: var(--bg-2); border-radius: var(--radius-sm); padding: 1rem; text-align: center; }
+  .m-val { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .m-lbl { font-size: 11px; color: var(--text-2); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .m-card.green .m-val { color: var(--green-text); }
+  .m-card.red .m-val { color: var(--red-text); }
+
+  .review-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .filter-row { display: flex; gap: 5px; }
+  .filter-btn {
+    font-size: 12px; padding: 3px 10px;
+    border-radius: 999px; border: 1px solid var(--border-2);
+    background: var(--bg); color: var(--text-2);
+    cursor: pointer; font-family: inherit;
+  }
+  .filter-btn.on { background: var(--bg-3); color: var(--text); border-color: var(--border-2); font-weight: 500; }
+
+  .r-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.6rem;
+    border-left-width: 3px;
+  }
+  .r-item.r-ok { border-left-color: var(--green); }
+  .r-item.r-no { border-left-color: var(--red); }
+  .r-item.r-skip { border-left-color: var(--amber); }
+
+  .r-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .r-qnum { font-size: 11px; color: var(--text-3); padding-top: 2px; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; }
+  .badge-ok { background: var(--green-bg); color: var(--green-text); }
+  .badge-no { background: var(--red-bg); color: var(--red-text); }
+  .badge-skip { background: var(--amber-bg); color: var(--amber-text); }
+
+  .r-q { font-size: 14px; line-height: 1.5; }
+  .r-ans { font-size: 13px; color: var(--text-2); margin-top: 5px; }
+  .r-ans span.correct { color: var(--green-text); font-weight: 500; }
+  .r-ans span.wrong { color: var(--red-text); }
+
+  .result-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.5rem; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ───────────────── UPLOAD SCREEN ───────────────── -->
+<div id="s-upload" class="screen active">
+  <h1>MCQ Practice</h1>
+  <p class="subtitle">Upload a PDF of practice questions — AI extracts MCQs and runs a timed quiz</p>
+
+  <div class="drop-zone" id="drop-zone">
+    <input type="file" id="file-input" accept=".pdf" style="display:none">
+    <div class="drop-icon">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+    </div>
+    <p class="drop-title">Drop your PDF here</p>
+    <p class="drop-sub">or <span class="drop-link" id="browse-link">click to browse</span></p>
+  </div>
+
+  <div id="file-chip" style="display:none" class="file-chip">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <span class="file-chip-name" id="fname"></span>
+    <span class="file-chip-size" id="fsize"></span>
+    <span class="file-chip-rm" id="fremove">remove</span>
+  </div>
+
+  <div id="upload-err" class="error-box" style="display:none"></div>
+
+  <hr class="divider">
+
+  <!-- API Key (for standalone use outside Claude.ai) -->
+  <div class="api-key-block" id="api-key-block">
+    <strong>Using outside Claude.ai?</strong> Enter your Anthropic API key below.
+    Leave empty if you're using this inside <a href="https://claude.ai" target="_blank">claude.ai</a> — it works automatically there.
+    <input class="api-key-input" id="api-key-input" type="password" placeholder="sk-ant-... (optional inside Claude.ai)">
+  </div>
+
+  <h3 style="margin-bottom: 1rem;">Quiz settings</h3>
+
+  <div class="setting-block">
+    <span class="setting-lbl">Timer mode</span>
+    <div class="pill-group" id="timer-mode-pills">
+      <div class="pill on" data-val="per-question">Per question</div>
+      <div class="pill" data-val="total">Total time</div>
+      <div class="pill" data-val="none">No timer</div>
+    </div>
+  </div>
+
+  <div id="time-cfg">
+    <div class="setting-block" id="perq-cfg">
+      <span class="setting-lbl">Time per question</span>
+      <div class="num-row">
+        <input type="number" class="num-input" id="time-per-q" value="60" min="10" max="600">
+        <span class="num-unit">seconds</span>
+      </div>
+    </div>
+    <div class="setting-block" id="total-cfg" style="display:none">
+      <span class="setting-lbl">Total quiz time</span>
+      <div class="num-row">
+        <input type="number" class="num-input" id="total-mins" value="30" min="1" max="300">
+        <span class="num-unit">minutes</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="setting-block">
+    <div class="toggle-row">
+      <button class="tog on" id="tog-auto"></button>
+      <span class="tog-lbl">Auto-advance after answering (1.5s)</span>
+    </div>
+    <div class="toggle-row">
+      <button class="tog" id="tog-shuffle"></button>
+      <span class="tog-lbl">Shuffle questions</span>
+    </div>
+  </div>
+
+  <div class="setting-block">
+    <span class="setting-lbl">Max questions (0 = all)</span>
+    <div class="num-row">
+      <input type="number" class="num-input" id="max-qs" value="0" min="0" max="500">
+      <span class="num-unit">questions</span>
+    </div>
+  </div>
+
+  <button class="btn btn-primary btn-full" id="start-btn" style="margin-top: 0.5rem;">Extract &amp; Start Quiz &rarr;</button>
+</div>
+
+<!-- ───────────────── LOADING SCREEN ───────────────── -->
+<div id="s-loading" class="screen">
+  <div class="loading-center">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <p class="loading-msg" id="loading-msg">Reading PDF…</p>
+  </div>
+</div>
+
+<!-- ───────────────── QUIZ SCREEN ───────────────── -->
+<div id="s-quiz" class="screen">
+  <div class="quiz-top">
+    <div>
+      <div class="q-counter" id="q-counter">Question 1 of —</div>
+    </div>
+    <div class="timer-block" id="timer-block">
+      <div class="timer-num" id="timer-num">1:00</div>
+      <div class="timer-lbl" id="timer-lbl">per question</div>
+    </div>
+  </div>
+
+  <div class="tbar" id="tbar-wrap">
+    <div class="tbar-fill" id="tbar-fill" style="width:100%"></div>
+  </div>
+
+  <div class="pbar">
+    <div class="pbar-fill" id="pbar-fill" style="width:0%"></div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-num" id="q-num-label">Question 1</div>
+    <div id="q-text"></div>
+  </div>
+
+  <div id="opts"></div>
+
+  <div class="q-foot">
+    <button class="btn btn-ghost" id="skip-btn">Skip &rarr;</button>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="feedback-msg" id="feedback-msg"></span>
+      <button class="btn" id="next-btn" style="display:none;">Next &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────── RESULTS SCREEN ───────────────── -->
+<div id="s-results" class="screen">
+  <div class="score-hero">
+    <div class="score-pct" id="score-pct">—</div>
+    <div class="score-desc" id="score-desc">—</div>
+  </div>
+
+  <div class="metrics">
+    <div class="m-card green">
+      <div class="m-val" id="m-correct">—</div>
+      <div class="m-lbl">Correct</div>
+    </div>
+    <div class="m-card red">
+      <div class="m-val" id="m-wrong">—</div>
+      <div class="m-lbl">Wrong</div>
+    </div>
+    <div class="m-card">
+      <div class="m-val" id="m-time">—</div>
+      <div class="m-lbl">Time taken</div>
+    </div>
+  </div>
+
+  <div class="result-btns">
+    <button class="btn btn-primary" id="retry-btn">Try again</button>
+    <button class="btn" id="new-btn">New PDF</button>
+  </div>
+
+  <hr class="divider">
+
+  <div class="review-header">
+    <h3>Review</h3>
+    <div class="filter-row" id="filter-row">
+      <button class="filter-btn on" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="wrong">Wrong</button>
+      <button class="filter-btn" data-filter="skipped">Skipped</button>
+    </div>
+  </div>
+  <div id="review"></div>
+</div>
+
+</div><!-- .app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ─── State ─── */
+const S = {
+  file: null,
+  questions: [],
+  answers: [],      // null | { selected: number, timeTaken: number }
+  current: 0,
+  timerMode: 'per-question',
+  timePerQ: 60,
+  totalMins: 30,
+  autoAdv: true,
+  shuffle: false,
+  maxQs: 0,
+  answered: false,
+  quizStart: 0,
+  qStart: 0,
+  timerInterval: null,
+  timeLeft: 0,
+  totalTimeLeft: 0,
+};
+
+/* ─── Helpers ─── */
+const $ = id => document.getElementById(id);
+const show = id => {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+};
+const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,'0')}`;
+
+/* ─── Upload Screen ─── */
+const dropZone = $('drop-zone');
+const fileInput = $('file-input');
+
+$('browse-link').onclick = () => fileInput.click();
+dropZone.onclick = e => { if (!e.target.classList.contains('drop-link')) fileInput.click(); };
+dropZone.ondragover = e => { e.preventDefault(); dropZone.classList.add('over'); };
+dropZone.ondragleave = () => dropZone.classList.remove('over');
+dropZone.ondrop = e => {
+  e.preventDefault(); dropZone.classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f?.type === 'application/pdf') setFile(f);
+  else showErr('Please upload a PDF file.');
+};
+fileInput.onchange = () => { if (fileInput.files[0]) setFile(fileInput.files[0]); };
+
+function setFile(f) {
+  S.file = f;
+  $('fname').textContent = f.name;
+  $('fsize').textContent = (f.size / 1024).toFixed(0) + ' KB';
+  $('file-chip').style.display = 'flex';
+  $('upload-err').style.display = 'none';
+}
+
+$('fremove').onclick = () => {
+  S.file = null;
+  $('file-chip').style.display = 'none';
+  fileInput.value = '';
+};
+
+/* Timer mode pills */
+document.querySelectorAll('#timer-mode-pills .pill').forEach(p => {
+  p.onclick = () => {
+    document.querySelectorAll('#timer-mode-pills .pill').forEach(x => x.classList.remove('on'));
+    p.classList.add('on');
+    S.timerMode = p.dataset.val;
+    $('perq-cfg').style.display = S.timerMode === 'per-question' ? 'block' : 'none';
+    $('total-cfg').style.display = S.timerMode === 'total' ? 'block' : 'none';
+    $('time-cfg').style.display = S.timerMode === 'none' ? 'none' : 'block';
+  };
+});
+
+/* Toggles */
+function mkToggle(id, key, initVal) {
+  S[key] = initVal;
+  const el = $(id);
+  el.classList.toggle('on', initVal);
+  el.onclick = () => {
+    S[key] = !S[key];
+    el.classList.toggle('on', S[key]);
+  };
+}
+mkToggle('tog-auto', 'autoAdv', true);
+mkToggle('tog-shuffle', 'shuffle', false);
+
+function showErr(msg) {
+  const e = $('upload-err');
+  e.textContent = msg;
+  e.style.display = 'block';
+}
+
+/* ─── Start ─── */
+$('start-btn').onclick = async () => {
+  if (!S.file) { showErr('Please upload a PDF first.'); return; }
+  S.timePerQ = Math.max(10, parseInt($('time-per-q').value) || 60);
+  S.totalMins = Math.max(1, parseInt($('total-mins').value) || 30);
+  S.maxQs = Math.max(0, parseInt($('max-qs').value) || 0);
+  await runExtraction();
+};
+
+async function runExtraction() {
+  show('s-loading');
+
+  try {
+    setMsg('Extracting text from PDF…');
+    const buf = await S.file.arrayBuffer();
+    const text = await extractPDFText(buf);
+    if (!text.trim()) throw new Error('Could not extract text. The PDF may be image-based or scanned.');
+
+    setMsg('AI is finding your questions…');
+    const qs = await extractMCQs(text);
+    if (!qs.length) throw new Error('No MCQs found. Make sure the PDF has multiple choice questions with options (A, B, C, D).');
+
+    let questions = qs;
+    if (S.shuffle) questions = shuffleArr([...questions]);
+    if (S.maxQs > 0) questions = questions.slice(0, S.maxQs);
+    S.questions = questions;
+    S.answers = Array(questions.length).fill(null);
+    startQuiz();
+  } catch (err) {
+    show('s-upload');
+    showErr('Error: ' + (err.message || 'Something went wrong. Try again.'));
+  }
+}
+
+function setMsg(m) { $('loading-msg').textContent = m; }
+
+async function extractPDFText(buf) {
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  let out = '';
+  const pages = Math.min(pdf.numPages, 60);
+  for (let i = 1; i <= pages; i++) {
+    const page = await pdf.getPage(i);
+    const c = await page.getTextContent();
+    out += c.items.map(x => x.str).join(' ') + '\n\n';
+    if (out.length > 80000) break;
+  }
+  return out.trim();
+}
+
+async function extractMCQs(text) {
+  const chunk = text.slice(0, 55000);
+  const apiKey = $('api-key-input').value.trim();
+  const headers = { 'Content-Type': 'application/json' };
+  if (apiKey) headers['x-api-key'] = apiKey;
+
+  const prompt = `You are an MCQ extractor. Read the text and extract ALL multiple choice questions.
+
+Return ONLY a JSON array — no markdown, no explanation, no extra text. Start with [ and end with ].
+
+Each object must have:
+- "question": full question text (string)
+- "options": array of answer choices, preserving A/B/C/D prefixes if present (2-6 strings)
+- "correct": zero-based index of the correct answer (number 0-5), or null if the answer is not provided
+
+Text:
+${chunk}`;
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 4096,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API error ${res.status}`);
+  }
+
+  const data = await res.json();
+  const raw = data.content.map(c => c.text || '').join('').trim();
+  const s = raw.indexOf('['), e = raw.lastIndexOf(']');
+  if (s === -1 || e === -1) throw new Error('Could not parse AI response. Try again.');
+  return JSON.parse(raw.slice(s, e + 1));
+}
+
+function shuffleArr(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ─── Quiz ─── */
+function startQuiz() {
+  S.current = 0;
+  S.answers = Array(S.questions.length).fill(null);
+  S.quizStart = Date.now();
+  if (S.timerMode === 'total') S.totalTimeLeft = S.totalMins * 60;
+
+  $('tbar-wrap').style.display = S.timerMode !== 'none' ? 'block' : 'none';
+  $('timer-block').style.display = S.timerMode !== 'none' ? 'block' : 'none';
+  $('timer-lbl').textContent = S.timerMode === 'per-question' ? 'per question' : 'remaining';
+
+  show('s-quiz');
+  renderQ();
+}
+
+function renderQ() {
+  const q = S.questions[S.current];
+  const total = S.questions.length;
+
+  $('q-counter').textContent = `Question ${S.current + 1} of ${total}`;
+  $('q-num-label').textContent = `Question ${S.current + 1}`;
+  $('q-text').textContent = q.question;
+  $('pbar-fill').style.width = (S.current / total * 100) + '%';
+
+  const opts = $('opts');
+  opts.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i);
+    opts.appendChild(btn);
+  });
+
+  $('skip-btn').style.display = 'inline-block';
+  $('next-btn').style.display = 'none';
+  $('feedback-msg').textContent = '';
+  $('feedback-msg').className = 'feedback-msg';
+  S.answered = false;
+  S.qStart = Date.now();
+
+  clearInterval(S.timerInterval);
+
+  if (S.timerMode === 'per-question') {
+    S.timeLeft = S.timePerQ;
+    renderTimer();
+    S.timerInterval = setInterval(() => {
+      S.timeLeft--;
+      renderTimer();
+      if (S.timeLeft <= 0) { clearInterval(S.timerInterval); onTimeExpired(); }
+    }, 1000);
+  } else if (S.timerMode === 'total') {
+    renderTimer();
+    S.timerInterval = setInterval(() => {
+      S.totalTimeLeft--;
+      renderTimer();
+      if (S.totalTimeLeft <= 0) { clearInterval(S.timerInterval); endQuiz(); }
+    }, 1000);
+  }
+}
+
+function renderTimer() {
+  const t = S.timerMode === 'per-question' ? S.timeLeft : S.totalTimeLeft;
+  const max = S.timerMode === 'per-question' ? S.timePerQ : S.totalMins * 60;
+  const pct = Math.max(0, t / max);
+
+  $('timer-num').textContent = fmtTime(t);
+  $('tbar-fill').style.width = (pct * 100) + '%';
+
+  const num = $('timer-num'), bar = $('tbar-fill');
+  num.className = 'timer-num';
+  bar.className = 'tbar-fill';
+  if (pct < 0.25) { num.classList.add('danger'); bar.classList.add('danger'); }
+  else if (pct < 0.5) { num.classList.add('warn'); bar.classList.add('warn'); }
+}
+
+function onTimeExpired() {
+  if (!S.answered) {
+    S.answered = true;
+    showFeedback(null);
+    setTimeout(advance, 2000);
+  }
+}
+
+function selectAnswer(idx) {
+  if (S.answered) return;
+  S.answered = true;
+  const timeTaken = Math.round((Date.now() - S.qStart) / 1000);
+  S.answers[S.current] = { selected: idx, timeTaken };
+  if (S.timerMode === 'per-question') clearInterval(S.timerInterval);
+  showFeedback(idx);
+  if (S.autoAdv) setTimeout(advance, 1500);
+  else { $('skip-btn').style.display = 'none'; $('next-btn').style.display = 'inline-block'; }
+}
+
+function showFeedback(idx) {
+  const q = S.questions[S.current];
+  const btns = $('opts').querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const hasKey = q.correct !== null && q.correct !== undefined;
+
+  if (idx === null) {
+    $('feedback-msg').textContent = 'Time expired';
+    $('feedback-msg').classList.add('na');
+    if (hasKey) btns[q.correct].classList.add('correct');
+    return;
+  }
+
+  btns[idx].classList.add(hasKey && idx === q.correct ? 'correct' : 'wrong');
+  if (hasKey && idx !== q.correct) btns[q.correct].classList.add('correct');
+
+  const correct = hasKey && idx === q.correct;
+  $('feedback-msg').textContent = correct ? 'Correct!' : (hasKey ? 'Incorrect' : 'Noted');
+  $('feedback-msg').classList.add(correct ? 'ok' : (hasKey ? 'no' : 'na'));
+}
+
+function advance() {
+  if (S.current < S.questions.length - 1) {
+    S.current++;
+    renderQ();
+  } else {
+    clearInterval(S.timerInterval);
+    endQuiz();
+  }
+}
+
+$('skip-btn').onclick = () => {
+  if (S.answered) return;
+  S.answered = true;
+  clearInterval(S.timerInterval);
+  showFeedback(null);
+  setTimeout(advance, 1200);
+};
+$('next-btn').onclick = advance;
+
+/* ─── Results ─── */
+function endQuiz() {
+  clearInterval(S.timerInterval);
+  const elapsed = Math.round((Date.now() - S.quizStart) / 1000);
+
+  const qs = S.questions, ans = S.answers;
+  let correct = 0, wrong = 0, skipped = 0;
+
+  qs.forEach((q, i) => {
+    const a = ans[i];
+    if (!a) { skipped++; return; }
+    const hasKey = q.correct !== null && q.correct !== undefined;
+    if (hasKey && a.selected === q.correct) correct++;
+    else wrong++;
+  });
+
+  const total = qs.length;
+  const pct = total ? Math.round(correct / total * 100) : 0;
+
+  const pctEl = $('score-pct');
+  pctEl.textContent = pct + '%';
+  pctEl.className = 'score-pct ' + (pct >= 70 ? 'pass' : pct >= 40 ? 'mid' : 'fail');
+  $('score-desc').textContent = `${correct} correct · ${wrong} wrong · ${skipped} skipped · out of ${total}`;
+  $('m-correct').textContent = correct;
+  $('m-wrong').textContent = wrong;
+  $('m-time').textContent = fmtTime(elapsed);
+
+  buildReview('all');
+  show('s-results');
+}
+
+function buildReview(filter) {
+  const qs = S.questions, ans = S.answers;
+  const container = $('review');
+  container.innerHTML = '';
+
+  qs.forEach((q, i) => {
+    const a = ans[i];
+    const hasKey = q.correct !== null && q.correct !== undefined;
+    const skipped = !a;
+    const correct = !skipped && hasKey && a.selected === q.correct;
+    const wrong = !skipped && !correct;
+
+    if (filter === 'wrong' && !wrong) return;
+    if (filter === 'skipped' && !skipped) return;
+
+    const cls = skipped ? 'r-skip' : correct ? 'r-ok' : 'r-no';
+    const badgeCls = skipped ? 'badge-skip' : correct ? 'badge-ok' : 'badge-no';
+    const label = skipped ? 'Skipped' : correct ? 'Correct' : (hasKey ? 'Wrong' : 'Answered');
+
+    let ansHtml = '';
+    if (!skipped) {
+      const yourOpt = q.options[a.selected];
+      if (correct) {
+        ansHtml = `<p class="r-ans">Your answer: <span class="correct">${yourOpt}</span></p>`;
+      } else if (hasKey) {
+        ansHtml = `<p class="r-ans">Your answer: <span class="wrong">${yourOpt}</span><br>Correct: <span class="correct">${q.options[q.correct]}</span></p>`;
+      } else {
+        ansHtml = `<p class="r-ans">Your answer: ${yourOpt}</p>`;
+      }
+    } else if (hasKey) {
+      ansHtml = `<p class="r-ans">Answer: <span class="correct">${q.options[q.correct]}</span></p>`;
+    }
+
+    const div = document.createElement('div');
+    div.className = `r-item ${cls}`;
+    div.innerHTML = `
+      <div class="r-top">
+        <span class="r-qnum">Q${i + 1}</span>
+        <span class="badge ${badgeCls}">${label}</span>
+      </div>
+      <p class="r-q">${q.question}</p>
+      ${ansHtml}
+    `;
+    container.appendChild(div);
+  });
+
+  if (!container.children.length) {
+    container.innerHTML = `<p style="color:var(--text-2);font-size:14px;text-align:center;padding:2rem 0;">None in this category</p>`;
+  }
+}
+
+/* Filter buttons */
+document.querySelectorAll('#filter-row .filter-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#filter-row .filter-btn').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    buildReview(btn.dataset.filter);
+  };
+});
+
+$('retry-btn').onclick = () => {
+  S.answers = Array(S.questions.length).fill(null);
+  if (S.shuffle) S.questions = shuffleArr([...S.questions]);
+  startQuiz();
+};
+
+$('new-btn').onclick = () => {
+  S.file = null;
+  S.questions = [];
+  fileInput.value = '';
+  $('file-chip').style.display = 'none';
+  $('upload-err').style.display = 'none';
+  show('s-upload');
+};
+</script>
+</body>
+</html>
